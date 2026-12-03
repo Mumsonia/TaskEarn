@@ -1,55 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TaskEarn</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f7f5;
-      margin: 0;
-      text-align: center;
-      color: #173b2b;
-    }
-    header {
-      background: #087443;
-      color: white;
-      padding: 25px;
-    }
-    main {
-      padding: 35px 20px;
-    }
-    .card {
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-      max-width: 400px;
-      margin: 20px auto;
-      box-shadow: 0 2px 10px #ddd;
-    }
-    button {
-      background: #087443;
-      color: white;
-      border: 0;
-      padding: 13px 25px;
-      border-radius: 7px;
-      font-size: 16px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskEarn</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f3f6f4;margin:0;padding:20px;color:#222}
+.container{max-width:450px;margin:auto}
+.card{background:white;padding:20px;border-radius:12px;margin:15px 0;box-shadow:0 2px 8px #ddd}
+h1{color:#087b45;text-align:center}
+input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:7px}
+input{border:1px solid #ccc}
+button{background:#087b45;color:white;border:0;font-weight:bold}
+.secondary{background:#555}
+.task{border-bottom:1px solid #ddd;padding:12px 0}
+#app{display:none}
+</style>
 </head>
 <body>
-  <header>
-    <h1>TaskEarn</h1>
-    <p>Complete Tasks. Earn Rewards.</p>
-  </header>
+<div class="container">
+<h1>TaskEarn</h1>
+<p style="text-align:center">Complete Tasks. Earn Rewards.</p>
 
-  <main>
-    <div class="card">
-      <h2>Welcome to TaskEarn!</h2>
-      <p>Earn rewards by completing simple tasks.</p>
-      <p>Our website is being prepared.</p>
-    </div>
-  </main>
+<div class="card" id="auth">
+<h2>Welcome</h2>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signup()">Create Account</button>
+<button class="secondary" onclick="login()">Login</button>
+<p id="message"></p>
+</div>
+
+<div id="app">
+<div class="card">
+<h2>Welcome to TaskEarn</h2>
+<p id="userEmail"></p>
+<h3>Wallet Balance: <span id="balance">₦0</span></h3>
+<h3>Total Earned: <span id="earned">₦0</span></h3>
+</div>
+<div class="card">
+<h2>Available Tasks</h2>
+<div id="tasks">Loading tasks...</div>
+</div>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://nteqaixzcogiudwkpstn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_AIRoyedH5rysKIjtgAiRvA_rDsYESKo";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function signup(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const {error}=await db.auth.signUp({email,password});
+document.getElementById("message").textContent=
+error ? error.message : "Account created. Check your email to confirm your account.";
+}
+
+async function login(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error){
+document.getElementById("message").textContent=error.message;
+return;
+}
+await showApp(data.user);
+}
+
+async function showApp(user){
+document.getElementById("auth").style.display="none";
+document.getElementById("app").style.display="block";
+document.getElementById("userEmail").textContent=user.email;
+await loadProfile(user.id);
+await loadTasks();
+}
+
+async function loadProfile(userId){
+const {data,error}=await db.from("profiles")
+.select("wallet_balance,total_earned")
+.eq("owner_id",userId).maybeSingle();
+if(error){console.log(error.message);return;}
+if(data){
+document.getElementById("balance").textContent="₦"+(data.wallet_balance||0);
+document.getElementById("earned").textContent="₦"+(data.total_earned||0);
+}
+}
+
+async function loadTasks(){
+const box=document.getElementById("tasks");
+const {data,error}=await db.from("tasks")
+.select("id,title,description,reward_amount,task_type")
+.eq("is_active",true);
+if(error){box.textContent="Could not load tasks: "+error.message;return;}
+if(!data||data.length===0){box.textContent="No tasks available right now.";return;}
+box.innerHTML="";
+data.forEach(task=>{
+const item=document.createElement("div");
+item.className="task";
+const title=document.createElement("strong");
+title.textContent=task.title;
+const description=document.createElement("p");
+description.textContent=task.description||"";
+const reward=document.createElement("p");
+reward.textContent="Reward: ₦"+(task.reward_amount||0);
+item.append(title,description,reward);
+box.appendChild(item);
+});
+}
+
+async function logout(){
+await db.auth.signOut();
+location.reload();
+}
+
+db.auth.getSession().then(({data})=>{
+if(data.session) showApp(data.session.user);
+});
+</script>
 </body>
-  </html>
+</html>
