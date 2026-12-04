@@ -92,26 +92,77 @@ document.getElementById("earned").textContent="₦"+(data.total_earned||0);
 }
 
 async function loadTasks(){
-const box=document.getElementById("tasks");
-const {data,error}=await db.from("tasks")
-.select("id,title,description,reward_amount,task_type")
-.eq("is_active",true);
-if(error){box.textContent="Could not load tasks: "+error.message;return;}
-if(!data||data.length===0){box.textContent="No tasks available right now.";return;}
-box.innerHTML="";
-data.forEach(task=>{
-const item=document.createElement("div");
-item.className="task";
-const title=document.createElement("strong");
-title.textContent=task.title;
-const description=document.createElement("p");
-description.textContent=task.description||"";
-const reward=document.createElement("p");
-reward.textContent="Reward: ₦"+(task.reward_amount||0);
-item.append(title,description,reward);
-box.appendChild(item);
-});
-}
+    const box = document.getElementById("tasks");
+
+    const {data,error} = await db.from("tasks")
+    .select("id,title,description,reward_amount,task_type")
+    .eq("is_active",true);
+
+    if(error){
+        box.textContent = "Could not load tasks: " + error.message;
+        return;
+    }
+
+    if(!data || data.length===0){
+        box.textContent = "No tasks available right now.";
+        return;
+    }
+
+    box.innerHTML = "";
+
+    data.forEach(task=>{
+        const item = document.createElement("div");
+        item.className = "task";
+
+        const title = document.createElement("strong");
+        title.textContent = task.title;
+
+        const description = document.createElement("p");
+        description.textContent = task.description || "";
+
+        const reward = document.createElement("p");
+        reward.textContent = "Reward: ₦" + Number(task.reward_amount || 0);
+
+        item.appendChild(title);
+        item.appendChild(description);
+        item.appendChild(reward);
+
+        if(task.id === "72206292-17e8-411a-ad19-1f3b53373e95"){
+            const button = document.createElement("button");
+            button.textContent = "Complete Task";
+
+            const result = document.createElement("p");
+
+            button.onclick = async function(){
+                button.disabled = true;
+                button.textContent = "Processing...";
+
+                const {data,error} = await db.rpc("claim_welcome_task");
+
+                if(error){
+                    result.textContent = error.message;
+                    button.disabled = false;
+                    button.textContent = "Try Again";
+                    return;
+                }
+
+                result.textContent = data.message;
+
+                if(data.success){
+                    button.textContent = "Completed";
+                    await loadProfile((await db.auth.getUser()).data.user.id);
+                } else {
+                    button.textContent = "Already Completed";
+                }
+            };
+
+            item.appendChild(button);
+            item.appendChild(result);
+        }
+
+        box.appendChild(item);
+    });
+  }
 
 async function logout(){
 await db.auth.signOut();
