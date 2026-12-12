@@ -41,7 +41,7 @@ button{background:#087b45;color:white;border:0;font-weight:bold}
 </div>
 <div class="card">
 <h2>Available Tasks</h2>
-<div id="tasks">Loading tasks...</div>
+<div id="tasks">Loading tasks...</div> <button class="secondary" onclick="openOfferwall()">Open Offers</button>
 </div>
 <button class="secondary" onclick="logout()">Logout</button>
 </div>
@@ -163,7 +163,18 @@ async function loadTasks(){
         box.appendChild(item);
     });
   }
+async function openOfferwall(){
+  const { data: { user } } = await db.auth.getUser();
 
+  if (!user) {
+    alert("Please log in first.");
+    return;
+  }
+
+  const url = "https://offerwall.ad/wall/6cb7a21680974e6f7b450bf48835d824?uid=" + encodeURIComponent(user.id);
+
+  window.location.href = url;
+}
 async function logout(){
 await db.auth.signOut();
 location.reload();
