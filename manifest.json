@@ -1,0 +1,22 @@
+{
+  "name": "TaskEarn",
+  "short_name": "TaskEarn",
+  "id": "/",
+  "description": "TaskEarn is an online rewards platform where users can complete tasks, discover offers, earn rewards and request withdrawals.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["finance"],
+  "icons": [
+    {
+      "src": "https://taskearn-emh.pages.dev/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}
