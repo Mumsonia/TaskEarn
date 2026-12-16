@@ -13,12 +13,11 @@
   "dir": "ltr",
   "categories": ["finance"],
   "icons": [
-  {
-    "src": "/Launchericon%20192%20x192.png",
-    "sizes": "192x192",
-    "type": "image/png"
-  }
-  ]
+    {
+      "src": "/Launchericon%20192%20x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
     {
       "src": "https://taskearn-emh.pages.dev/favicon.ico",
       "sizes": "any",
