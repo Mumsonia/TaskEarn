@@ -23,5 +23,21 @@
       "sizes": "512x512",
       "type": "image/png"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "/taskearn-dashboard.png",
+      "sizes": "1080x2400",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "TaskEarn Dashboard"
+    },
+    {
+      "src": "/taskearn-tasks.png",
+      "sizes": "1080x2400",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "TaskEarn Available Tasks"
+    }
   ]
 }
