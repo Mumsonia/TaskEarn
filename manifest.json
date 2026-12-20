@@ -1,7 +1,7 @@
 {
+  "id": "/",
   "name": "TaskEarn",
   "short_name": "TaskEarn",
-  "id": "/",
   "description": "TaskEarn is an online rewards platform where users can complete tasks, discover offers, earn rewards and request withdrawals.",
   "start_url": "/",
   "scope": "/",
@@ -26,15 +26,13 @@
   ],
   "screenshots": [
     {
-  "src": "/taskearn-dashboard.png",
-  "sizes": "720x1600",
-  "type": "image/png",
-  "form_factor": "narrow",
-  "label": "TaskEarn Dashboard"
-    }
+      "src": "/taskearn-dashboard-1080x1920.png",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "TaskEarn Dashboard"
+    },
     {
-      "src": "/taskearn-tasks.png",
-      "sizes": "1080x1920",
+      "src": "/taskearn-tasks-1080x1920.png",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "TaskEarn Available Tasks"
