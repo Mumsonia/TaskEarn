@@ -61,6 +61,8 @@ const SUPABASE_KEY = "sb_publishable_AIRoyedH5rysKIjtgAiRvA_rDsYESKo";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 db.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") {
+          document.getElementById("auth").style.display = "block";
+    document.getElementById("app").style.display = "none";
     document.getElementById("newPasswordBox").style.display = "block";
     document.getElementById("message").textContent = "Enter your new password below.";
   }
