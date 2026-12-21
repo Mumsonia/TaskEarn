@@ -39,7 +39,8 @@ button{background:#087b45;color:white;border:0;font-weight:bold}
 <p id="userEmail"></p>
 <h3>Wallet Balance: <span id="balance">₦0</span></h3>
 <h3>Total Earned: <span id="earned">₦0</span></h3>
-</div>
+    <button class="secondary" onclick="requestWithdrawal()">Withdraw</button>
+</div
 <div class="card">
 <h2>Available Tasks</h2>
 <div id="tasks">Loading tasks...</div> <button class="secondary" onclick="openOfferwall()">Open Offers</button>
@@ -80,7 +81,54 @@ document.getElementById("userEmail").textContent=user.email;
 await loadProfile(user.id);
 await loadTasks();
 }
+async function requestWithdrawal(){
+  const {data:{user},error:userError}=await db.auth.getUser();
 
+  if(userError || !user){
+    alert("Please log in first.");
+    return;
+  }
+
+  const amount=Number(prompt("Enter withdrawal amount in Naira:"));
+
+  if(!Number.isFinite(amount) || amount<=0){
+    alert("Enter a valid withdrawal amount.");
+    return;
+  }
+
+  const {data:profile,error:profileError}=await db
+    .from("profiles")
+    .select("wallet_balance")
+    .eq("owner_id",user.id)
+    .single();
+
+  if(profileError || !profile || amount>Number(profile.wallet_balance)){
+    alert("Insufficient wallet balance.");
+    return;
+  }
+
+  const accountName=prompt("Enter your bank account name:");
+  if(!accountName) return;
+
+  const accountNumber=prompt("Enter your bank account number:");
+  if(!accountNumber) return;
+
+  const {error}=await db.from("withdrawal_requests").insert({
+    owner_id:user.id,
+    amount:amount,
+    status:"pending",
+    payment_method:"bank_transfer",
+    payment_details:accountNumber,
+    account_name:accountName
+  });
+
+  if(error){
+    alert("Withdrawal request failed: "+error.message);
+    return;
+  }
+
+  alert("Withdrawal request submitted for admin approval.");
+}
 async function loadProfile(userId){
 const {data,error}=await db.from("profiles")
 .select("wallet_balance,total_earned")
