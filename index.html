@@ -30,7 +30,12 @@ button{background:#087b45;color:white;border:0;font-weight:bold}
 <input id="password" type="password" placeholder="Password">
 <button onclick="signup()">Create Account</button>
 <button class="secondary" onclick="login()">Login</button>
+   <button class="secondary" onclick="resetPassword()">Forgot Password?</button> 
 <p id="message"></p>
+    <div id="newPasswordBox" style="display:none;">
+  <input id="newPassword" type="password" placeholder="Enter new password">
+  <button onclick="saveNewPassword()">Save New Password</button>
+    </div>
 </div>
 
 <div id="app">
@@ -40,7 +45,7 @@ button{background:#087b45;color:white;border:0;font-weight:bold}
 <h3>Wallet Balance: <span id="balance">₦0</span></h3>
 <h3>Total Earned: <span id="earned">₦0</span></h3>
     <button class="secondary" onclick="requestWithdrawal()">Withdraw</button>
-</div
+</div>
 <div class="card">
 <h2>Available Tasks</h2>
 <div id="tasks">Loading tasks...</div> <button class="secondary" onclick="openOfferwall()">Open Offers</button>
@@ -54,7 +59,12 @@ const SUPABASE_URL = "https://nteqaixzcogiudwkpstn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_AIRoyedH5rysKIjtgAiRvA_rDsYESKo";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    document.getElementById("newPasswordBox").style.display = "block";
+    document.getElementById("message").textContent = "Enter your new password below.";
+  }
+});
 async function signup(){
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
@@ -73,7 +83,40 @@ return;
 }
 await showApp(data.user);
 }
+async function resetPassword(){
+  const email = document.getElementById("email").value.trim();
 
+  if (!email) {
+    document.getElementById("message").textContent = "Enter your email address first.";
+    return;
+  }
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://taskearn-emh.pages.dev"
+  });
+
+  document.getElementById("message").textContent = error
+    ? error.message
+    : "Password reset link sent. Check your email inbox.";
+    }
+    async function saveNewPassword(){
+  const password = document.getElementById("newPassword").value;
+
+  if (password.length < 6) {
+    alert("Password must be at least 6 characters.");
+    return;
+  }
+
+  const { error } = await db.auth.updateUser({ password });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert("Password changed successfully. Please log in.");
+  location.reload();
+    }
 async function showApp(user){
 document.getElementById("auth").style.display="none";
 document.getElementById("app").style.display="block";
