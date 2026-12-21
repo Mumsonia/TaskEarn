@@ -240,5 +240,96 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+    <section id="adminDashboard" style="display:none; padding:20px;">
+  <h2>TaskEarn Admin Dashboard</h2>
+  <h3>Pending Withdrawals</h3>
+  <div id="withdrawalList">Loading...</div>
+</section>
+
+<script>
+async function loadAdminDashboard() {
+  const { data: { user } } = await db.auth.getUser();
+
+  if (!user) return;
+
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("is_admin,is_active")
+    .eq("owner_id", user.id)
+    .single();
+
+  if (error || !profile || !profile.is_admin || !profile.is_active) {
+    return;
+  }
+
+  document.getElementById("adminDashboard").style.display = "block";
+
+  const { data: requests, error: requestError } = await db
+    .from("withdrawal_requests")
+    .select("*")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+
+  const list = document.getElementById("withdrawalList");
+
+  if (requestError) {
+    list.textContent = "Could not load withdrawals: " + requestError.message;
+    return;
+  }
+
+  if (!requests || requests.length === 0) {
+    list.textContent = "No pending withdrawals.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  requests.forEach(request => {
+    const item = document.createElement("div");
+    item.style.border = "1px solid #ccc";
+    item.style.padding = "12px";
+    item.style.marginBottom = "12px";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Amount: ₦" + Number(request.amount).toLocaleString() +
+      " | Account: " + (request.account_name || "Not provided") +
+      " | Bank details: " + (request.payment_details || "Not provided");
+
+    const approve = document.createElement("button");
+    approve.textContent = "Approve";
+    approve.onclick = () => processAdminWithdrawal(request.id, "approve");
+
+    const reject = document.createElement("button");
+    reject.textContent = "Reject";
+    reject.onclick = () => processAdminWithdrawal(request.id, "reject");
+
+    item.append(details, approve, reject);
+    list.appendChild(item);
+  });
+}
+
+async function processAdminWithdrawal(id, action) {
+  if (!confirm("Are you sure you want to " + action + " this request?")) return;
+
+  const { data, error } = await db.rpc("process_taskearn_withdrawal", {
+    p_request_id: id,
+    p_action: action,
+    p_admin_notes: null
+  });
+
+  if (error) {
+    alert("Error: " + error.message);
+    return;
+  }
+
+  alert(data);
+  loadAdminDashboard();
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  if (session) loadAdminDashboard();
+});
+      </script>
 </body>
 </html>
