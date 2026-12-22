@@ -28,6 +28,7 @@ button{background:#087b45;color:white;border:0;font-weight:bold}
 <h2>Welcome</h2>
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
+    <button type="button" class="secondary" onclick="togglePassword(this)">Show Password</button>
 <button onclick="signup()">Create Account</button>
 <button class="secondary" onclick="login()">Login</button>
    <button class="secondary" onclick="resetPassword()">Forgot Password?</button> 
@@ -67,11 +68,10 @@ db.auth.onAuthStateChange((event, session) => {
     document.getElementById("message").textContent = "Enter your new password below.";
   }
     });
-    function togglePassword(){
+    function togglePassword(button){
   const password = document.getElementById("password");
-  const button = document.querySelector('button[onclick="togglePassword()"]');
 
-  if(password.type === "password"){
+   if(password.type === "password"){
     password.type = "text";
     button.textContent = "Hide Password";
   } else {
