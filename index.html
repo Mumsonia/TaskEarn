@@ -66,7 +66,20 @@ db.auth.onAuthStateChange((event, session) => {
     document.getElementById("newPasswordBox").style.display = "block";
     document.getElementById("message").textContent = "Enter your new password below.";
   }
-});
+    });
+    function togglePassword(){
+  const password = document.getElementById("password");
+  const button = document.querySelector('button[onclick="togglePassword()"]');
+
+  if(password.type === "password"){
+    password.type = "text";
+    button.textContent = "Hide Password";
+  } else {
+    password.type = "password";
+    button.textContent = "Show Password";
+  }
+    }
+
 async function signup(){
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
