@@ -154,7 +154,8 @@ async function requestWithdrawal(){
 
   const accountName=prompt("Enter your bank account name:");
   if(!accountName) return;
-
+const bankName=prompt("Enter your bank name:");
+if(!bankName) return;
   const accountNumber=prompt("Enter your bank account number:");
   if(!accountNumber) return;
 
@@ -163,7 +164,7 @@ async function requestWithdrawal(){
     amount:amount,
     status:"pending",
     payment_method:"bank_transfer",
-    payment_details:accountNumber,
+    payment_details:"Bank: "+bankName+" | Account Number: "+accountNumber,
     account_name:accountName
   });
 
